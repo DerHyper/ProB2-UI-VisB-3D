@@ -30,21 +30,34 @@ public final class MeshFileToGlbConverter implements CadToGlbConverter {
 	 * registered {@link MeshParser}. 
 	 */
 	private final Map<String, MeshParser> parsersByExtension = new HashMap<>();
+	private final String OBJ_EXTENSION = "obj";
 
 	public MeshFileToGlbConverter() {
 		parsersByExtension.put("stl", new StlMeshParser());
-		// Register other mesh file formats (e.g. "obj") HERE:
-		// parsersByExtension.put("obj", new ObjMeshParser());
+		// Register other mesh file formats (e.g. "3mf") HERE:
+		// parsersByExtension.put("3mf", new 3mfMeshParser());
+		
+		// There is no obj parser, because obj can be directly parsed
+		// into GLTF by the JGLTF package. 
 	}
 
 	@Override
 	public boolean supports(String fileExtensionLowerCase) {
-		return parsersByExtension.containsKey(fileExtensionLowerCase);
+		return supportedFileExtensions().contains(fileExtensionLowerCase);
 	}
 
 	@Override
 	public Path convert(Path inputFile, Path outputDirectory) throws IOException {
 		String extension = ConversionUtils.extractExtension(inputFile);
+		
+		if (extension.equals(OBJ_EXTENSION) )
+		{
+			String baseName = ConversionUtils.stripExtension(inputFile.getFileName().toString());
+			Path outputFile = outputDirectory.resolve(baseName + ".glb");
+			GlbBuilder.writeGlb(inputFile, outputFile);
+			return outputFile;
+		}
+		
 		MeshParser parser = parsersByExtension.get(extension);
 		if (parser == null) {
 			throw new IllegalArgumentException(
@@ -61,7 +74,9 @@ public final class MeshFileToGlbConverter implements CadToGlbConverter {
 
 	@Override
 	public List<String> supportedFileExtensions() {
-		return new ArrayList<>(parsersByExtension.keySet());
+		List<String> supportedExtension = new ArrayList<>(parsersByExtension.keySet());
+		supportedExtension.add(OBJ_EXTENSION);
+		return supportedExtension;
 	}
 
 	@Override

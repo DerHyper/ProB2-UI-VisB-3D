@@ -1,5 +1,11 @@
 package de.prob2.ui.visb.visb3d.cad.convert;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import de.javagl.jgltf.model.GltfConstants;
 import de.javagl.jgltf.model.GltfModel;
 import de.javagl.jgltf.model.NodeModel;
@@ -12,12 +18,6 @@ import de.javagl.obj.ObjFaces;
 import de.javagl.obj.ObjWriter;
 import de.javagl.obj.Objs;
 import de.prob2.ui.visb.visb3d.cad.convert.mesh.TriangleMeshData;
-
-import java.io.IOException;
-import java.io.OutputStream;
-import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 /**
  * Converts {@link TriangleMeshData} into a .glb file.
@@ -46,6 +46,19 @@ public final class GlbBuilder {
 		} finally {
 			Files.deleteIfExists(tempObjFile);
 		}
+	}
+
+	/**
+	 * Creates a glTF model of a {@link Obj File} and saves it into the file 
+	 * located at the given {@link Path} parameter.
+	 * @param objPath Data that will be saved in a glTF file.
+	 * @param outputGlbFile GlTF file that is overwritten.
+	 * @throws IOException Because IO issues that can occur when writing in a file.
+	 */
+	public static void writeGlb(Path objPath, Path outputGlbFile) throws IOException {
+		GltfModel gltfModel = createGltfModel(objPath.toUri());
+		renameNodes(gltfModel, ConversionUtils.stripExtension(objPath));
+		new GltfModelWriter().writeBinary(gltfModel, outputGlbFile.toFile());
 	}
 
 	/**

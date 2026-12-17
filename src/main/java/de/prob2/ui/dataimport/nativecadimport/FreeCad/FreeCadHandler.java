@@ -145,6 +145,8 @@ public class FreeCadHandler extends DefaultHandler {
             currentJoint.addParameter(parameter);
         }
         parseData.addCadJoint(currentJoint);
+    }
+    
     public AbstractMachineJointData getParseData() {
         return parseData;
     }

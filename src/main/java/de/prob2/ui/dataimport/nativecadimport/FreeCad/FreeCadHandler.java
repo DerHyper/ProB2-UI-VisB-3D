@@ -10,7 +10,7 @@ import org.xml.sax.helpers.DefaultHandler;
 import de.prob2.ui.dataimport.nativecadimport.CadJoint;
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter;
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
-import de.prob2.ui.dataimport.nativecadimport.ParseData;
+import de.prob2.ui.dataimport.nativecadimport.AbstractMachineJointData;
 
 public class FreeCadHandler extends DefaultHandler {
     // Elements
@@ -52,7 +52,7 @@ public class FreeCadHandler extends DefaultHandler {
     private static final String PARAM_DISTANCE2 = "Distance2";
 
     // Local variables
-    private ParseData parseData = new ParseData();
+    private AbstractMachineJointData parseData = new AbstractMachineJointData();
     private CadJoint currentJoint;
     private StringBuilder elementValue;
     private String currentProperty;
@@ -69,7 +69,7 @@ public class FreeCadHandler extends DefaultHandler {
 
     @Override
     public void startDocument() throws SAXException {
-        parseData = new ParseData();
+        parseData = new AbstractMachineJointData();
     }
 
     @Override
@@ -145,9 +145,7 @@ public class FreeCadHandler extends DefaultHandler {
             currentJoint.addParameter(parameter);
         }
         parseData.addCadJoint(currentJoint);
-    }
-
-    public ParseData getParseData() {
+    public AbstractMachineJointData getParseData() {
         return parseData;
     }
 }

@@ -17,5 +17,5 @@ public interface NativeCad2BParser {
      * (like STL or OBJ) or are capable of storing joint information but are generally not implemented 
      * to do so (like STEP).
      */
-    public ParseData parseFromFile(Path cadFilePath) throws IOException;
+    public AbstractMachineJointData parseFromFile(Path cadFilePath) throws IOException;
 }

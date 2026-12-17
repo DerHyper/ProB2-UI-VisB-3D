@@ -56,7 +56,7 @@ public class ClassicalBGenerator {
     /**
      * Parses the internal cad data into a classical B machine file string.
      */
-    public String parseIntoBMachine(ParseData joints) throws IOException
+    public String parseIntoBMachine(AbstractMachineJointData joints) throws IOException
     {
         BMachineContent content = ParseDataToBMachineContent(joints);
         String machine = BMachineContentToMachineString(content);
@@ -69,7 +69,7 @@ public class ClassicalBGenerator {
      * @param joints
      * @return
      */
-    private BMachineContent ParseDataToBMachineContent(ParseData joints)
+    private BMachineContent ParseDataToBMachineContent(AbstractMachineJointData joints)
     {
         BMachineContent content = new BMachineContent();
         content.machineName = joints.getMachineName();

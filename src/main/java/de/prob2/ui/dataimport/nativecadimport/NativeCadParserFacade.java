@@ -34,7 +34,7 @@ public class NativeCadParserFacade {
                     "No Parser for file extension found: " + extension);
         }
 
-        ParseData cadJointData = parser.parseFromFile(modelPath);
+        AbstractMachineJointData cadJointData = parser.parseFromFile(modelPath);
         String bMachine = new ClassicalBGenerator().parseIntoBMachine(cadJointData);
 
         return bMachine;

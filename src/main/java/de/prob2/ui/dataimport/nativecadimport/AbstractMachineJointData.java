@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Represents the joint data parsed from a CAD file.
  */
-public class ParseData {
+public class AbstractMachineJointData {
 
     private List<CadJoint> cadJoints;
     private String machineName;
@@ -19,11 +19,11 @@ public class ParseData {
         this.machineName = machineName;
     }
 
-    public ParseData() {
+    public AbstractMachineJointData() {
         this.cadJoints = new ArrayList<>();
     }
 
-    public ParseData(List<CadJoint> cadJoints) {
+    public AbstractMachineJointData(List<CadJoint> cadJoints) {
         this.cadJoints = cadJoints;
     }
 

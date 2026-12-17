@@ -16,7 +16,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.xml.sax.SAXException;
 
 import de.prob2.ui.dataimport.nativecadimport.NativeCad2BParser;
-import de.prob2.ui.dataimport.nativecadimport.ParseData;
+import de.prob2.ui.dataimport.nativecadimport.AbstractMachineJointData;
 
 /**
  * This class is a parser that extracts data (mainly joint information) from FreeCAD files.
@@ -26,7 +26,7 @@ public class FreeCad2BParser implements NativeCad2BParser {
     public static final String DOCUMENT_XML = "Document.xml";
 
     @Override
-    public ParseData parseFromFile(Path cadFilePath) throws IOException {
+    public AbstractMachineJointData parseFromFile(Path cadFilePath) throws IOException {
         // Get input
         InputStream documentXml = zipToDocXmlStream(cadFilePath);
 
@@ -41,7 +41,7 @@ public class FreeCad2BParser implements NativeCad2BParser {
             throw new IOException("Error while parsing Document.xml in " + cadFilePath, e);
         }
 
-        ParseData parseData = freeCadHandler.getParseData();
+        AbstractMachineJointData parseData = freeCadHandler.getParseData();
         String machineName = FilenameUtils.removeExtension(cadFilePath.toFile().getName());
         parseData.setMachineName(machineName);
         return parseData;

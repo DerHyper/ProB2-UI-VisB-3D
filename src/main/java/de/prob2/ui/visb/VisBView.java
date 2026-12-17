@@ -65,8 +65,8 @@ import de.prob2.ui.visb.visb3d.VisB3DDto;
 import de.prob2.ui.visb.visb3d.VisB3DMessageHandler;
 import de.prob2.ui.visb.visb3d.cad.convert.CadConverterRegistry;
 import de.prob2.ui.visb.visb3d.cad.convert.ConversionResult;
-import de.prob2.ui.visb.visb3d.cad.convert.ConversionUtils;
 import de.prob2.ui.visb.visb3d.cad.convert.ConversionResult.FileHierarchyPersistenceLevel;
+import de.prob2.ui.visb.visb3d.cad.convert.ConversionUtils;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.ObjectBinding;
@@ -887,8 +887,7 @@ public final class VisBView extends BorderPane {
 		
 		if (mainConversion.persistenceLevel != FileHierarchyPersistenceLevel.ALL)
 		{
-			String warningText = i18n.translate(mainConversion.persistenceLevel.warning);
-			Alert alert = new Alert(Alert.AlertType.WARNING, warningText, ButtonType.OK);
+			Alert alert = stageManager.makeAlert(Alert.AlertType.WARNING, "Hierarchy information may be lost", mainConversion.persistenceLevel.warning, mainConversion);
 			alert.showAndWait();
 		}
 	}

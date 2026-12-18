@@ -295,7 +295,7 @@ public class ClassicalBGenerator {
         effectBuilder.append(OPERATIONS_VAR_NAME);
         operation.effect.add(effectBuilder.toString());
 
-        operation.documentation = "Changes the value of " + currentVariableName + " to " + OPERATIONS_VAR_NAME;
+        operation.documentation = "Change the value of " + currentVariableName + " to ${" + OPERATIONS_VAR_NAME + "}";
 
         content.operations.add(operation);
     }

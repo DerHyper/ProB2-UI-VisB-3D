@@ -7,10 +7,10 @@ import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
+import de.prob2.ui.dataimport.nativecadimport.AbstractMachineJointData;
 import de.prob2.ui.dataimport.nativecadimport.CadJoint;
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter;
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
-import de.prob2.ui.dataimport.nativecadimport.AbstractMachineJointData;
 
 public class FreeCadHandler extends DefaultHandler {
     // Elements
@@ -32,6 +32,7 @@ public class FreeCadHandler extends DefaultHandler {
     private static final String NAME = "name";
     private static final String GROUP = "group";
     private static final String VALUE = "value";
+    private static final String DOC = "doc";
 
     // FCStd Joint variables (raw XML property names)
     private static final String ANGLE = "Angle";
@@ -56,6 +57,7 @@ public class FreeCadHandler extends DefaultHandler {
     private CadJoint currentJoint;
     private StringBuilder elementValue;
     private String currentProperty;
+    private String currentDoc;
     private Map<String, ConstrainedParameter> parametersInProgress; // Parameters currently being built for the current Object
 
     @Override
@@ -100,18 +102,19 @@ public class FreeCadHandler extends DefaultHandler {
 
     private void handleStartProperty(Attributes attr) {
         currentProperty = attr.getValue(NAME);
+        currentDoc = attr.getValue(DOC);
     }
 
     private void handleFloat(Attributes attr) {
         Float value = Float.valueOf(attr.getValue(VALUE));
         switch (currentProperty) {
-            case ANGLE       -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setCurrentValue(value);
-            case ANGLEMIN    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMin(value);
-            case ANGLEMAX    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMax(value);
-            case DISTANCE    -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setCurrentValue(value);
-            case LENGTHMIN   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMin(value);
-            case LENGTHMAX   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMax(value);
-            case DISTANCE2   -> getOrCreate(PARAM_DISTANCE2, BType.FLOAT).setCurrentValue(value);
+            case ANGLE       -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setCurrentValue(value, currentDoc);
+            case ANGLEMIN    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMin(value, currentDoc);
+            case ANGLEMAX    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMax(value, currentDoc);
+            case DISTANCE    -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setCurrentValue(value, currentDoc);
+            case LENGTHMIN   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMin(value, currentDoc);
+            case LENGTHMAX   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMax(value, currentDoc);
+            case DISTANCE2   -> getOrCreate(PARAM_DISTANCE2, BType.FLOAT).setCurrentValue(value, currentDoc);
             default -> {}
         }
     }
@@ -119,10 +122,10 @@ public class FreeCadHandler extends DefaultHandler {
     private void handleBool(Attributes attr) {
         Boolean value = Boolean.valueOf(attr.getValue(VALUE));
         switch (currentProperty) {
-            case ENABLEANGLEMIN  -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setEnableMin(value);
-            case ENABLEANGLEMAX  -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setEnableMax(value);
-            case ENABLELENGTHMIN -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setEnableMin(value);
-            case ENABLELENGTHMAX -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setEnableMax(value);
+            case ENABLEANGLEMIN  -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setEnableMin(value, currentDoc);
+            case ENABLEANGLEMAX  -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setEnableMax(value, currentDoc);
+            case ENABLELENGTHMIN -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setEnableMin(value, currentDoc);
+            case ENABLELENGTHMAX -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setEnableMax(value, currentDoc);
             default -> {}
         }
     }

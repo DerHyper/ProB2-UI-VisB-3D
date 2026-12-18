@@ -8,22 +8,35 @@ import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
 
 public class ClassicalBGenerator {
     /**
+     * Represents one entry on the BMachineContent
+     */
+    protected class MachineContentEntry
+    {
+        public String contentEntry;
+        public String documentation;
+        public MachineContentEntry(String contentEntry, String documentation) {
+            this.contentEntry = contentEntry;
+            this.documentation = documentation;
+        }
+    }
+    /**
      * Intermediate representation of a b machine that contains all
      * the parsed data in a format that is easier to then print into
      * the final b machine.
      */
-    private class BMachineContent {
+    protected class BMachineContent {
         public String machineName = "Machine";
-        public List<String> concreteConstants = new ArrayList<>();
-        public List<String> abstractVariables = new ArrayList<>();
-        public List<String> properties = new ArrayList<>();
-        public List<String> invariants = new ArrayList<>();
-        public List<String> assertions = new ArrayList<>();
+        public List<MachineContentEntry> concreteConstants = new ArrayList<>();
+        public List<MachineContentEntry> abstractVariables = new ArrayList<>();
+        public List<MachineContentEntry> properties = new ArrayList<>();
+        public List<MachineContentEntry> invariants = new ArrayList<>();
+        public List<MachineContentEntry> assertions = new ArrayList<>();
         public List<String> initialisations = new ArrayList<>();
         public List<BMachineOperation> operations = new ArrayList<>();
 
         public class BMachineOperation {
             public String head;
+            public String documentation;
             public List<String> guards = new ArrayList<>();
             public List<String> effect = new ArrayList<>();
         }
@@ -45,6 +58,9 @@ public class ClassicalBGenerator {
     private static final String SECTION_ASSERTIONS = "ASSERTIONS";
     private static final String SECTION_INITIALISATION = "INITIALISATION";
     private static final String SECTION_OPERATIONS = "OPERATIONS";
+
+    private static final String DESC_START = "/*@desc ";
+    private static final String DESC_END = " */";
 
     private String currentConstantNameInitial;
     private String currentConstantNameMin;
@@ -101,15 +117,15 @@ public class ClassicalBGenerator {
         currentVariableName = parameterPrefix + SUFFIX_CURRENT;
         printMin = !(
             parameter.getEnableMin() == null 
-            || parameter.getMin() == null 
+            || parameter.getMin() == null
             || parameter.getEnableMin() == false);
         printMax = !(
             parameter.getEnableMax() == null
             || parameter.getMax() == null
             || parameter.getEnableMax() == false);
         
-        constructConstants(content);
-        constructVariables(content);
+        constructConstants(content, parameter);
+        constructVariables(content, parameter);
         constructProperties(content, parameter);
         constructInvariants(content, parameter);
         constructAssertions(content);
@@ -120,19 +136,22 @@ public class ClassicalBGenerator {
     /** 
      * Populates the machines constants.
     */
-    private void constructConstants(BMachineContent content) {
-        content.concreteConstants.add(currentConstantNameInitial);
+    private void constructConstants(BMachineContent content, ConstrainedParameter parameter) {
+        MachineContentEntry entry = new MachineContentEntry(currentConstantNameInitial, "Initial: "+parameter.getCurrentDoc());
+        content.concreteConstants.add(entry);
 
         // EnableMin and enableMax vars are not included in the final machine, because 
         // they do not describe a changeable value that controls how a joint moves, 
         // but a static configuration values that never changes.
         // TODO: Check if there is any case where these constants are needed.
         if (printMin) {
-            content.concreteConstants.add(currentConstantNameMin);
+            MachineContentEntry minEntry = new MachineContentEntry(currentConstantNameMin, parameter.getMinDoc());
+            content.concreteConstants.add(minEntry);
         }
 
         if (printMax) {
-            content.concreteConstants.add(currentConstantNameMax);
+            MachineContentEntry maxEntry = new MachineContentEntry(currentConstantNameMax, parameter.getMaxDoc());
+            content.concreteConstants.add(maxEntry);
         }
     }
     
@@ -140,8 +159,9 @@ public class ClassicalBGenerator {
      * Populates the machines variables.
      * @param content
      */
-    private void constructVariables(BMachineContent content) {
-        content.abstractVariables.add(currentVariableName);
+    private void constructVariables(BMachineContent content, ConstrainedParameter parameter) {
+        MachineContentEntry entry = new MachineContentEntry(currentVariableName, "Current: "+parameter.getCurrentDoc());
+        content.abstractVariables.add(entry);
     }
     
     /**
@@ -167,8 +187,9 @@ public class ClassicalBGenerator {
         sb.append(constantName);
         sb.append(" : ");
         sb.append(bTypeName(parameter.getType()));
-
-        content.properties.add(sb.toString());
+        String doc = parameter.getName() + " is of type " + bTypeName(parameter.getType());
+        MachineContentEntry entry = new MachineContentEntry(sb.toString(), doc);
+        content.properties.add(entry);
     }
 
     private String bTypeName(BType type) {
@@ -190,8 +211,9 @@ public class ClassicalBGenerator {
             case INTEGER -> sb.append(Integer.toString((Integer) currentValue));
             default -> sb.append("UNKNOWN_TYPE"); // This should never happen
         }
-
-        content.properties.add(sb.toString());
+        String doc = "Initial value of " + constantName;
+        MachineContentEntry entry = new MachineContentEntry(sb.toString(), doc);
+        content.properties.add(entry);
     }
     
     private void constructAssertions(BMachineContent content) {
@@ -203,14 +225,18 @@ public class ClassicalBGenerator {
         typeSB.append(currentVariableName);
         typeSB.append(" : ");
         typeSB.append(bTypeName(parameter.getType()));
-        content.invariants.add(typeSB.toString());
+        String doc = parameter.getName() + " is of type " + bTypeName(parameter.getType());
+        MachineContentEntry entry = new MachineContentEntry(typeSB.toString(), doc);
+        content.invariants.add(entry);
         
         if (printMin) {
             StringBuilder sb = new StringBuilder();
             sb.append(currentVariableName);
             sb.append(" >= ");
             sb.append(currentConstantNameMin);
-            content.invariants.add(sb.toString());
+            String docMin = parameter.getName() + " has to be smaller then or equal to " + currentConstantNameMin;
+            MachineContentEntry entryMin = new MachineContentEntry(typeSB.toString(), docMin);
+            content.invariants.add(entryMin);
         }
 
         if (printMax) {
@@ -218,7 +244,9 @@ public class ClassicalBGenerator {
             sb.append(currentVariableName);
             sb.append(" <= ");
             sb.append(currentConstantNameMax);
-            content.invariants.add(sb.toString());
+            String docMax = parameter.getName() + " has to be smaller then or equal to " + currentConstantNameMin;
+            MachineContentEntry entryMax = new MachineContentEntry(typeSB.toString(), docMax);
+            content.invariants.add(entryMax);
         }
     }
 
@@ -267,6 +295,8 @@ public class ClassicalBGenerator {
         effectBuilder.append(OPERATIONS_VAR_NAME);
         operation.effect.add(effectBuilder.toString());
 
+        operation.documentation = "Changes the value of " + currentVariableName + " to " + OPERATIONS_VAR_NAME;
+
         content.operations.add(operation);
     }
 
@@ -284,7 +314,7 @@ public class ClassicalBGenerator {
         appendSection(machineBuilder, SECTION_PROPERTIES, content.properties, " &");
         appendSection(machineBuilder, SECTION_INVARIANT, content.invariants, " &");
         appendSection(machineBuilder, SECTION_ASSERTIONS, content.assertions, ";");
-        appendSection(machineBuilder, SECTION_INITIALISATION, content.initialisations, " ||");
+        appendInitialisation(machineBuilder, SECTION_INITIALISATION, content.initialisations, " ||");
         appendOperations(machineBuilder, content.operations);
         machineBuilder.append("END\n");
 
@@ -302,12 +332,44 @@ public class ClassicalBGenerator {
      * Appends a section header followed by its entries. Empty sections are skipped,
      * because an empty clause is a syntax error in classical B.
      */
-    private void appendSection(StringBuilder sb, String sectionName, List<String> entries, String separator) {
+    private void appendSection(StringBuilder sb, String sectionName, List<MachineContentEntry> entries,
+            String separator) {
+        if (entries.isEmpty()) {
+            return;
+        }
+        sb.append(sectionName).append("\n");
+        appendLinesWithDoc(sb, entries, separator, INDENT);
+    }
+    
+    /**
+     * Appends a section header followed by its entries. Empty sections are skipped,
+     * because an empty clause is a syntax error in classical B.
+     */
+    private void appendInitialisation(StringBuilder sb, String sectionName, List<String> entries, String separator) {
         if (entries.isEmpty()) {
             return;
         }
         sb.append(sectionName).append("\n");
         appendLines(sb, entries, separator, INDENT);
+    }
+
+    /**
+     * Appends all entries together with thier doc explanation one per line, 
+     * joined by the given separator at the end of each line (except the last one).
+     */
+    private void appendLinesWithDoc(StringBuilder sb, List<MachineContentEntry> entries, String separator, String indent) {
+        for (int i = 0; i < entries.size(); i++) {
+            sb.append(indent);
+            MachineContentEntry entry = entries.get(i);
+            sb.append(entry.contentEntry);
+            sb.append(DESC_START);
+            sb.append(entry.documentation);
+            sb.append(DESC_END);
+            if (i < entries.size() - 1) {
+                sb.append(separator);
+            }
+            sb.append("\n");
+        }
     }
 
     /**
@@ -332,6 +394,9 @@ public class ClassicalBGenerator {
         for (int i = 0; i < operations.size(); i++) {
             appendOperation(sb, operations.get(i));
             if (i < operations.size() - 1) {
+                sb.append(DESC_START);
+                sb.append(operations.get(i).documentation);
+                sb.append(DESC_END);
                 sb.append(";");
             }
             sb.append("\n");

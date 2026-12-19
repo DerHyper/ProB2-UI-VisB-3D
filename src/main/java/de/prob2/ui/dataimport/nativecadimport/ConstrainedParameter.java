@@ -11,9 +11,9 @@ public class ConstrainedParameter {
     private String minDoc;
     private Object max;
     private String maxDoc;
-    private Boolean enableMin;
+    private boolean enableMin;
     private String enableMinDoc;
-    private Boolean enableMax;
+    private boolean enableMax;
     private String enableMaxDoc;
 
     public enum BType {
@@ -34,7 +34,7 @@ public class ConstrainedParameter {
     }
 
     public Object getCurrentValue() {
-        return currentValue;
+        return getValueOrInit(currentValue);
     }
 
     public void setCurrentValue(Object currentValue, String doc) {
@@ -43,7 +43,7 @@ public class ConstrainedParameter {
     }
 
     public Object getMin() {
-        return min;
+        return getValueOrInit(min);
     }
 
     public void setMin(Object min, String doc) {
@@ -52,7 +52,7 @@ public class ConstrainedParameter {
     }
 
     public Object getMax() {
-        return max;
+        return getValueOrInit(max);
     }
 
     public void setMax(Object max, String doc) {
@@ -101,5 +101,26 @@ public class ConstrainedParameter {
     @Override
     public String toString() {
         return ReflectionToStringBuilder.toString(this);
+    }
+
+    private Object getValueOrInit(Object object)
+    {
+        if (object == null) {
+            switch (type) {
+                case BType.BOOL:
+                    object = false;
+                    break;
+                case BType.FLOAT:
+                    object = 0f;
+                    break;
+                case BType.INTEGER:
+                    object = 0;
+                    break;
+                default:
+                    object = 0;
+                    break;
+            }
+        }
+        return object;
     }
 }

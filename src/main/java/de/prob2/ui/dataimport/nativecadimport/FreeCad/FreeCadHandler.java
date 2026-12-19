@@ -108,13 +108,13 @@ public class FreeCadHandler extends DefaultHandler {
     private void handleFloat(Attributes attr) {
         Float value = Float.valueOf(attr.getValue(VALUE));
         switch (currentProperty) {
-            case ANGLE       -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setCurrentValue(value, currentDoc);
+            case ANGLE       -> {} // Angle holds no information on the current angle, so it is ignored
             case ANGLEMIN    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMin(value, currentDoc);
             case ANGLEMAX    -> getOrCreate(PARAM_ANGLE, BType.FLOAT).setMax(value, currentDoc);
-            case DISTANCE    -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setCurrentValue(value, currentDoc);
+            case DISTANCE    -> {} // Distance holds no information on the current distance, so it is ignored
             case LENGTHMIN   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMin(value, currentDoc);
             case LENGTHMAX   -> getOrCreate(PARAM_DISTANCE, BType.FLOAT).setMax(value, currentDoc);
-            case DISTANCE2   -> getOrCreate(PARAM_DISTANCE2, BType.FLOAT).setCurrentValue(value, currentDoc);
+            case DISTANCE2   -> {} // Distance2 holds no information on the current distance, so it is ignored
             default -> {}
         }
     }

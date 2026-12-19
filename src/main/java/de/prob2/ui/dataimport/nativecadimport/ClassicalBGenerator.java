@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
-
+@Singleton
 public class ClassicalBGenerator {
     /**
      * Represents one entry on the BMachineContent
@@ -62,12 +62,18 @@ public class ClassicalBGenerator {
     private static final String DESC_START = "/*@desc ";
     private static final String DESC_END = " */";
 
+    private StageManager stageManager;
+
     private String currentConstantNameInitial;
     private String currentConstantNameMin;
     private String currentConstantNameMax;
     private String currentVariableName;
     private boolean printMin;
     private boolean printMax;
+    @Inject
+    public ClassicalBGenerator(StageManager stageManager) {
+        this.stageManager = stageManager;
+    }
 
     /**
      * Parses the internal cad data into a classical B machine file string.

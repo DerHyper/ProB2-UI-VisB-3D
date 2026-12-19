@@ -21,12 +21,14 @@ import javafx.stage.FileChooser;
 public final class CADDataImportDialog extends DataImportDialog {
     
     private final ProjectManager projectManager;
+    private NativeCadParserFacade nativeCadParserFacade;
     
     @Inject
     public CADDataImportDialog(FileChooserManager fileChooserManager, I18n i18n, StageManager stageManager,
-            ProjectManager projectManager) {
+            ProjectManager projectManager, NativeCadParserFacade nativeCadParserFacade) {
         super(fileChooserManager, i18n, stageManager, ImportType.CAD);
         this.projectManager = projectManager;
+        this.nativeCadParserFacade = nativeCadParserFacade;
         stageManager.loadFXML(this, "data_import_dialog.fxml");
     }
     
@@ -41,7 +43,7 @@ public final class CADDataImportDialog extends DataImportDialog {
     @Override
     void importImplementation() {
         try {
-            String importMch = NativeCadParserFacade.parseToClassicalB(file.get().toPath());
+            String importMch = nativeCadParserFacade.parseToClassicalB(file.get().toPath());
             Path generated = directory.get().resolve(machineName.get() + ".mch");
             Files.write(generated, importMch.getBytes());
             Platform.runLater(() -> {

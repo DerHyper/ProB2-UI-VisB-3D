@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.google.common.io.MoreFiles;
+import com.google.inject.Inject;
 
 import de.prob2.ui.dataimport.nativecadimport.FreeCad.FreeCad2BParser;
 
@@ -16,16 +17,25 @@ import de.prob2.ui.dataimport.nativecadimport.FreeCad.FreeCad2BParser;
  * into formal model machines (like classical B .mch).
  */
 public class NativeCadParserFacade {
+    private ClassicalBGenerator classicalBGenerator;
 
     public static final Map<String, NativeCad2BParser> EXTENSION_TO_PARSER;
+
+    @Inject
+    public NativeCadParserFacade(ClassicalBGenerator classicalBGenerator) {
+        this.classicalBGenerator = classicalBGenerator;
+    }
+
     static {
-		final Map<String, NativeCad2BParser> map = new HashMap<>();
+        final Map<String, NativeCad2BParser> map = new HashMap<>();
         map.put(FreeCad2BParser.NATIVE_CAD_FREECAD_EXTENSION, new FreeCad2BParser());
 
         EXTENSION_TO_PARSER = Map.copyOf(map);
     }
 
-    public static String parseToClassicalB(Path modelPath) throws IOException {
+    
+
+    public String parseToClassicalB(Path modelPath) throws IOException {
         String extension = MoreFiles.getFileExtension(modelPath);
         NativeCad2BParser parser = EXTENSION_TO_PARSER.get(extension);
 
@@ -35,7 +45,7 @@ public class NativeCadParserFacade {
         }
 
         AbstractMachineJointData cadJointData = parser.parseFromFile(modelPath);
-        String bMachine = new ClassicalBGenerator().parseIntoBMachine(cadJointData);
+        String bMachine = classicalBGenerator.parseIntoBMachine(cadJointData);
 
         return bMachine;
     }

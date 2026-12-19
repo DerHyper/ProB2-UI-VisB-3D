@@ -83,6 +83,8 @@ public class ClassicalBGenerator {
     private String currentVariableName;
     private boolean printMin;
     private boolean printMax;
+    private boolean ignoreWarnings;
+    
     @Inject
     public ClassicalBGenerator(StageManager stageManager) {
         this.stageManager = stageManager;
@@ -93,6 +95,7 @@ public class ClassicalBGenerator {
      */
     public String parseIntoBMachine(AbstractMachineJointData joints) throws IOException
     {
+        ignoreWarnings = false;
         BMachineContent content = ParseDataToBMachineContent(joints);
         String machine = BMachineContentToMachineString(content);
         return machine;
@@ -183,6 +186,7 @@ public class ClassicalBGenerator {
     private void constructProperties(BMachineContent content, CadJoint joint, ConstrainedParameter parameter) {
         constructTypeProperty(content, parameter, currentConstantNameInitial);
         if (parameter.getCurrentValue().isEmpty()) {
+            sendMissingValueAlert(currentConstantNameInitial, joint, parameter);
             constructValueProperty(content, parameter, currentConstantNameInitial, parameter.getDefaultValueWithinLimits());
         } else {
             constructValueProperty(content, parameter, currentConstantNameInitial, parameter.getCurrentValue().get());
@@ -191,6 +195,7 @@ public class ClassicalBGenerator {
         if (printMin) {
             constructTypeProperty(content, parameter, currentConstantNameMin);
             if (parameter.getMin().isEmpty()) {
+                sendMissingValueAlert(currentConstantNameMin, joint, parameter);
                 constructValueProperty(content, parameter, currentConstantNameMin, parameter.getDefaultValueWithinLimits());
             } else {
                 constructValueProperty(content, parameter, currentConstantNameMin, parameter.getMin().get());
@@ -200,12 +205,48 @@ public class ClassicalBGenerator {
         if (printMax) {
             constructTypeProperty(content, parameter, currentConstantNameMax);
             if (parameter.getMax().isEmpty()) {
+                sendMissingValueAlert(currentConstantNameMax, joint, parameter);
                 constructValueProperty(content, parameter, currentConstantNameMax, parameter.getDefaultValueWithinLimits());
             } else {
                 constructValueProperty(content, parameter, currentConstantNameMax, parameter.getMax().get());
             }
         }
     }
+
+    private void sendMissingValueAlert(String missingValueName, CadJoint joint, ConstrainedParameter parameter) {
+        if (ignoreWarnings) {
+            return;
+        }
+        if (Platform.isFxApplicationThread()) {
+            showMissingValueAlert(missingValueName, joint, parameter);
+            return;
+        }
+    
+        // Called from a background thread: show the alert on the FX thread and wait for the answer
+        FutureTask<Void> task = new FutureTask<>(() -> {
+            showMissingValueAlert(missingValueName, joint, parameter);
+            return null;
+        });
+        Platform.runLater(task);
+        try {
+            task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("Could not show the missing value warning", e.getCause());
+        }
+    }
+    
+    private void showMissingValueAlert(String missingValueName, CadJoint joint, ConstrainedParameter parameter) {
+        Alert alert = stageManager.makeAlertWithCheckBox(
+                AlertType.WARNING,
+                List.of(ButtonType.OK),
+                "dataimport.nativecad.missingValue.header",
+                "dataimport.nativecad.missingValue.ignoreFurther",
+                "dataimport.nativecad.missingValue.content",
+                missingValueName, parameter.getName(), joint.getName());
+        alert.showAndWait();
+        ignoreWarnings = alert.getDialogPane().getProperties().get("checkBox") instanceof CheckBox cb && cb.isSelected();
     }
 
     private void constructTypeProperty(BMachineContent content, ConstrainedParameter parameter, String constantName) {

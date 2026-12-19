@@ -1,10 +1,23 @@
 package de.prob2.ui.dataimport.nativecadimport;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
+import de.prob2.ui.internal.StageManager;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+
 @Singleton
 public class ClassicalBGenerator {
     /**
@@ -121,18 +134,12 @@ public class ClassicalBGenerator {
         currentConstantNameMin = parameterPrefix.toUpperCase() + SUFFIX_MIN;
         currentConstantNameMax = parameterPrefix.toUpperCase() + SUFFIX_MAX;
         currentVariableName = parameterPrefix + SUFFIX_CURRENT;
-        printMin = !(
-            parameter.getEnableMin() == null 
-            || parameter.getMin() == null
-            || parameter.getEnableMin() == false);
-        printMax = !(
-            parameter.getEnableMax() == null
-            || parameter.getMax() == null
-            || parameter.getEnableMax() == false);
+        printMin = Boolean.TRUE.equals(parameter.getEnableMin());
+        printMax = Boolean.TRUE.equals(parameter.getEnableMax());
         
         constructConstants(content, parameter);
         constructVariables(content, parameter);
-        constructProperties(content, parameter);
+        constructProperties(content, joint, parameter);
         constructInvariants(content, parameter);
         constructAssertions(content);
         constructInitialisation(content);
@@ -173,19 +180,32 @@ public class ClassicalBGenerator {
     /**
      * Populates the machines properties with a constants type and value
      */
-    private void constructProperties(BMachineContent content, ConstrainedParameter parameter) {
+    private void constructProperties(BMachineContent content, CadJoint joint, ConstrainedParameter parameter) {
         constructTypeProperty(content, parameter, currentConstantNameInitial);
-        constructValueProperty(content, parameter, currentConstantNameInitial, parameter.getCurrentValue());
+        if (parameter.getCurrentValue().isEmpty()) {
+            constructValueProperty(content, parameter, currentConstantNameInitial, parameter.getDefaultValueWithinLimits());
+        } else {
+            constructValueProperty(content, parameter, currentConstantNameInitial, parameter.getCurrentValue().get());
+        }
 
         if (printMin) {
             constructTypeProperty(content, parameter, currentConstantNameMin);
-            constructValueProperty(content, parameter, currentConstantNameMin, parameter.getMin());
+            if (parameter.getMin().isEmpty()) {
+                constructValueProperty(content, parameter, currentConstantNameMin, parameter.getDefaultValueWithinLimits());
+            } else {
+                constructValueProperty(content, parameter, currentConstantNameMin, parameter.getMin().get());
+            }
         }
 
         if (printMax) {
             constructTypeProperty(content, parameter, currentConstantNameMax);
-            constructValueProperty(content, parameter, currentConstantNameMax, parameter.getMax());
+            if (parameter.getMax().isEmpty()) {
+                constructValueProperty(content, parameter, currentConstantNameMax, parameter.getDefaultValueWithinLimits());
+            } else {
+                constructValueProperty(content, parameter, currentConstantNameMax, parameter.getMax().get());
+            }
         }
+    }
     }
 
     private void constructTypeProperty(BMachineContent content, ConstrainedParameter parameter, String constantName) {
@@ -212,7 +232,7 @@ public class ClassicalBGenerator {
         sb.append(constantName);
         sb.append(" = ");
         switch (parameter.getType()) {
-            case FLOAT -> sb.append(Float.toString((Float) currentValue));
+            case FLOAT -> sb.append(new BigDecimal(currentValue.toString()).toPlainString());
             case BOOL -> sb.append(Boolean.toString((Boolean) currentValue));
             case INTEGER -> sb.append(Integer.toString((Integer) currentValue));
             default -> sb.append("UNKNOWN_TYPE"); // This should never happen
@@ -240,9 +260,8 @@ public class ClassicalBGenerator {
             sb.append(currentVariableName);
             sb.append(" >= ");
             sb.append(currentConstantNameMin);
-            String docMin = parameter.getName() + " has to be smaller then or equal to " + currentConstantNameMin;
-            MachineContentEntry entryMin = new MachineContentEntry(typeSB.toString(), docMin);
-            content.invariants.add(entryMin);
+            String docMin = parameter.getName() + " has to be greater than or equal to " + currentConstantNameMin;
+            content.invariants.add(new MachineContentEntry(sb.toString(), docMin));
         }
 
         if (printMax) {
@@ -250,9 +269,8 @@ public class ClassicalBGenerator {
             sb.append(currentVariableName);
             sb.append(" <= ");
             sb.append(currentConstantNameMax);
-            String docMax = parameter.getName() + " has to be smaller then or equal to " + currentConstantNameMin;
-            MachineContentEntry entryMax = new MachineContentEntry(typeSB.toString(), docMax);
-            content.invariants.add(entryMax);
+            String docMax = parameter.getName() + " has to be smaller than or equal to " + currentConstantNameMax;
+            content.invariants.add(new MachineContentEntry(sb.toString(), docMax));
         }
     }
 

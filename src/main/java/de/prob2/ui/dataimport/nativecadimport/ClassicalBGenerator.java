@@ -75,6 +75,9 @@ public class ClassicalBGenerator {
     private static final String DESC_START = "/*@desc ";
     private static final String DESC_END = " */";
 
+    private static final String NO_DOC_FOUND = "No documentation was found.";
+    private static final String NO_VALUE_FOUND = "No value found. Replaced with a neutral value (0 / false) that respects the active limits.";
+
     private StageManager stageManager;
 
     private String currentConstantNameInitial;
@@ -149,36 +152,54 @@ public class ClassicalBGenerator {
         constructOperations(content);
     }
 
-    /** 
-     * Populates the machines constants.
-    */
-    private void constructConstants(BMachineContent content, ConstrainedParameter parameter) {
-        MachineContentEntry entry = new MachineContentEntry(currentConstantNameInitial, "Initial: "+parameter.getCurrentDoc());
-        content.concreteConstants.add(entry);
+/** 
+ * Populates the machines constants.
+*/
+private void constructConstants(BMachineContent content, ConstrainedParameter parameter) {
+    String initialDoc = buildDoc("", parameter.getCurrentValue().isEmpty(), parameter.getCurrentDoc());
+    content.concreteConstants.add(new MachineContentEntry(currentConstantNameInitial, initialDoc));
 
-        // EnableMin and enableMax vars are not included in the final machine, because 
-        // they do not describe a changeable value that controls how a joint moves, 
-        // but a static configuration values that never changes.
-        // TODO: Check if there is any case where these constants are needed.
-        if (printMin) {
-            MachineContentEntry minEntry = new MachineContentEntry(currentConstantNameMin, parameter.getMinDoc());
-            content.concreteConstants.add(minEntry);
-        }
+    // EnableMin and enableMax vars are not included in the final machine, because 
+    // they do not describe a changeable value that controls how a joint moves, 
+    // but a static configuration values that never changes.
+    // TODO: Check if there is any case where these constants are needed.
+    if (printMin) {
+        String minDoc = buildDoc("Minimum: ", parameter.getMin().isEmpty(), parameter.getMinDoc());
+        content.concreteConstants.add(new MachineContentEntry(currentConstantNameMin, minDoc));
+    }
 
-        if (printMax) {
-            MachineContentEntry maxEntry = new MachineContentEntry(currentConstantNameMax, parameter.getMaxDoc());
-            content.concreteConstants.add(maxEntry);
-        }
+    if (printMax) {
+        String maxDoc = buildDoc("Maximum: ", parameter.getMax().isEmpty(), parameter.getMaxDoc());
+        content.concreteConstants.add(new MachineContentEntry(currentConstantNameMax, maxDoc));
     }
-    
-    /**
-     * Populates the machines variables.
-     * @param content
-     */
-    private void constructVariables(BMachineContent content, ConstrainedParameter parameter) {
-        MachineContentEntry entry = new MachineContentEntry(currentVariableName, "Current: "+parameter.getCurrentDoc());
-        content.abstractVariables.add(entry);
+}
+
+/**
+ * Populates the machines variables.
+ */
+private void constructVariables(BMachineContent content, ConstrainedParameter parameter) {
+    String doc = buildDoc("", false, parameter.getCurrentDoc());
+    content.abstractVariables.add(new MachineContentEntry(currentVariableName, doc));
+}
+
+/**
+ * Builds a doc string: prefix, note if the value was missing, and doc of the
+ * CAD format (or a fallback if there is none).
+ */
+private String buildDoc(String prefix, boolean valueMissing, String doc) {
+    StringBuilder sb = new StringBuilder();
+    sb.append(prefix);
+    if (valueMissing) {
+        sb.append(NO_VALUE_FOUND);
+        sb.append(" ");
     }
+    if (doc == null) {
+        sb.append(NO_DOC_FOUND);
+    } else {
+        sb.append(doc);
+    }
+    return sb.toString();
+}
     
     /**
      * Populates the machines properties with a constants type and value

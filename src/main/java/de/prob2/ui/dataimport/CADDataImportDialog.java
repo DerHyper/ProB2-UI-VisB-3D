@@ -15,11 +15,17 @@ import de.prob2.ui.project.ProjectManager;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.CheckBox;
 import javafx.stage.FileChooser;
 
 @Singleton
 public final class CADDataImportDialog extends DataImportDialog {
-    
+    public class ImportSettings {
+        public boolean doAlwaysIncludeMinMax;
+    }
+
+    CheckBox cbAlwaysIncludeMinMax;
+
     private final ProjectManager projectManager;
     private NativeCadParserFacade nativeCadParserFacade;
     
@@ -37,13 +43,17 @@ public final class CADDataImportDialog extends DataImportDialog {
     public void initialize() {
         super.initialize();
         this.version.setText("LibraryCAD");
+        this.cbAlwaysIncludeMinMax = new CheckBox(i18n.translate("dataimport.nativecad.alwaysIncludeMinMax"));
+        this.dialogOptions.getChildren().add(this.cbAlwaysIncludeMinMax);
     }
     
     
     @Override
     void importImplementation() {
         try {
-            String importMch = nativeCadParserFacade.parseToClassicalB(file.get().toPath());
+            ImportSettings settings = new ImportSettings();
+            settings.doAlwaysIncludeMinMax = cbAlwaysIncludeMinMax.selectedProperty().get();
+            String importMch = nativeCadParserFacade.parseToClassicalB(file.get().toPath(), settings);
             Path generated = directory.get().resolve(machineName.get() + ".mch");
             Files.write(generated, importMch.getBytes());
             Platform.runLater(() -> {

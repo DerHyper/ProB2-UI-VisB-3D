@@ -10,6 +10,7 @@ import java.util.concurrent.FutureTask;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
+import de.prob2.ui.dataimport.CADDataImportDialog.ImportSettings;
 import de.prob2.ui.dataimport.nativecadimport.ConstrainedParameter.BType;
 import de.prob2.ui.internal.StageManager;
 import javafx.application.Platform;
@@ -79,6 +80,7 @@ public class ClassicalBGenerator {
     private static final String NO_VALUE_FOUND = "No value found. Replaced with a neutral value (0 / false) that respects the active limits.";
 
     private StageManager stageManager;
+    private ImportSettings settings;
 
     private String currentConstantNameInitial;
     private String currentConstantNameMin;
@@ -96,9 +98,10 @@ public class ClassicalBGenerator {
     /**
      * Parses the internal cad data into a classical B machine file string.
      */
-    public String parseIntoBMachine(AbstractMachineJointData joints) throws IOException
+    public String parseIntoBMachine(AbstractMachineJointData joints, ImportSettings settings) throws IOException
     {
         ignoreWarnings = false;
+        this.settings = settings;
         BMachineContent content = ParseDataToBMachineContent(joints);
         String machine = BMachineContentToMachineString(content);
         return machine;
@@ -140,8 +143,8 @@ public class ClassicalBGenerator {
         currentConstantNameMin = parameterPrefix.toUpperCase() + SUFFIX_MIN;
         currentConstantNameMax = parameterPrefix.toUpperCase() + SUFFIX_MAX;
         currentVariableName = parameterPrefix + SUFFIX_CURRENT;
-        printMin = Boolean.TRUE.equals(parameter.getEnableMin());
-        printMax = Boolean.TRUE.equals(parameter.getEnableMax());
+        printMin = settings.doAlwaysIncludeMinMax || Boolean.TRUE.equals(parameter.getEnableMin());
+        printMax = settings.doAlwaysIncludeMinMax || Boolean.TRUE.equals(parameter.getEnableMax());
         
         constructConstants(content, parameter);
         constructVariables(content, parameter);
@@ -176,6 +179,7 @@ private void constructConstants(BMachineContent content, ConstrainedParameter pa
 
 /**
  * Populates the machines variables.
+ * @param content
  */
 private void constructVariables(BMachineContent content, ConstrainedParameter parameter) {
     String doc = buildDoc("", false, parameter.getCurrentDoc());

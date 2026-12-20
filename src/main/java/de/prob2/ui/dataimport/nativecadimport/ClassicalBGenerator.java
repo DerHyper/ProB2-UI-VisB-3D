@@ -65,8 +65,8 @@ public class ClassicalBGenerator {
 
     private static final String INDENT = "  ";
     private static final String SECTION_MACHINE = "MACHINE";
-    private static final String SECTION_CONCRETE_CONSTANTS = "CONCRETE_CONSTANTS";
-    private static final String SECTION_ABSTRACT_VARIABLES = "ABSTRACT_VARIABLES";
+    private static final String SECTION_CONSTANTS = "CONSTANTS";
+    private static final String SECTION_VARIABLES = "VARIABLES";
     private static final String SECTION_PROPERTIES = "PROPERTIES";
     private static final String SECTION_INVARIANT = "INVARIANT";
     private static final String SECTION_ASSERTIONS = "ASSERTIONS";
@@ -399,8 +399,8 @@ private String buildDoc(String prefix, boolean valueMissing, String doc) {
         StringBuilder machineBuilder = new StringBuilder();
 
         appendMachine(content, machineBuilder);
-        appendSection(machineBuilder, SECTION_CONCRETE_CONSTANTS, content.concreteConstants, ",");
-        appendSection(machineBuilder, SECTION_ABSTRACT_VARIABLES, content.abstractVariables, ",");
+        appendSection(machineBuilder, SECTION_CONSTANTS, content.concreteConstants, ",");
+        appendSection(machineBuilder, SECTION_VARIABLES, content.abstractVariables, ",");
         appendSection(machineBuilder, SECTION_PROPERTIES, content.properties, " &");
         appendSection(machineBuilder, SECTION_INVARIANT, content.invariants, " &");
         appendSection(machineBuilder, SECTION_ASSERTIONS, content.assertions, ";");
